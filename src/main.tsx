@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { makeDesks, nextMonth, type ClassState, type Mode } from '../shared.ts'
 import { classRequest } from './api.ts'
+import { AdminWelcome } from './AdminWelcome.tsx'
 import './style.css'
 
 type Data = ClassState & { today: string }
@@ -142,19 +143,6 @@ function Preview({ desks, mode, proximityEnabled, onClose }: { desks: string[][]
     <button className="primary" onClick={play} disabled={playing}><Icon name="shuffle"/>{playing ? 'Memutar…' : 'Putar animasi'}</button>
     <Room desks={sample}/>
   </dialog>
-}
-function AdminWelcome({ onContinue }: { onContinue: () => void }) {
-  return <main className="admin-welcome" lang="en">
-    <section className="welcome-panel">
-      <h1>Admin portal</h1>
-      <p>Continue to the classroom rolling settings.</p>
-      <div className="welcome-actions">
-        <button className="welcome-continue" onClick={onContinue}>Continue to settings</button>
-        <a className="welcome-back" href="/">Go back</a>
-      </div>
-      <p className="welcome-caption">DENAH KELAS · 1 TIA</p>
-    </section>
-  </main>
 }
 function App() {
   const path = window.location.pathname.replace(/\/$/, '') || '/'
