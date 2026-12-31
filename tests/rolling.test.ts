@@ -1,6 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { boys, girls, initialDesks, initialState, makeDesks, nearbyDesks, nextMonth, upgradeRoster, validPairing } from '../shared.ts'
+import { boys, girls, initialDesks, initialState, makeDesks, nearbyDesks, nextMonth, resetLegacyHistory, upgradeRoster, validPairing } from '../shared.ts'
+
+test('riwayat lama dihapus sekali tanpa mengubah denah dan jadwal', () => {
+  const old = initialState()
+  delete old.historyResetVersion
+  old.lastRoll = '2026-01-04'
+  old.history = [{ date: old.lastRoll, mode: old.mode, desks: old.desks }]
+  const cleared = resetLegacyHistory(old)
+  assert.deepEqual(cleared.history, [])
+  assert.deepEqual(cleared.desks, old.desks)
+  assert.equal(cleared.lastRoll, old.lastRoll)
+  const withNewRoll = { ...cleared, history: old.history }
+  assert.deepEqual(resetLegacyHistory(withNewRoll).history, old.history)
+})
 
 test('Husna melengkapi kursi kosong tanpa mengubah riwayat atau tanggal', () => {
   const state = initialState()

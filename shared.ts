@@ -9,9 +9,14 @@ export const initialDesks: string[][] = [
 export type Roll = { date: string; mode: Mode; desks: string[][] }
 export type ClassState = {
   desks: string[][]; mode: Mode; limitEnabled: boolean; proximityEnabled: boolean; lastRoll: string | null; history: Roll[]
+  historyResetVersion?: number
 }
 export function initialState(): ClassState {
-  return { desks: initialDesks.map(d => [...d]), mode: 'campur', limitEnabled: true, proximityEnabled: false, lastRoll: null, history: [] }
+  return { desks: initialDesks.map(d => [...d]), mode: 'campur', limitEnabled: true, proximityEnabled: false, lastRoll: null, history: [], historyResetVersion: 1 }
+}
+export function resetLegacyHistory(state: ClassState): ClassState {
+  if ((state.historyResetVersion ?? 0) >= 1) return state
+  return { ...state, history: [], historyResetVersion: 1 }
 }
 export function upgradeRoster(state: ClassState): ClassState {
   if (state.desks.some(desk => desk.includes('Husna'))) return state

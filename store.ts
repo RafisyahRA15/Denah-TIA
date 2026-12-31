@@ -1,7 +1,7 @@
-import { initialState, upgradeRoster, type ClassState } from './shared.ts'
+import { initialState, resetLegacyHistory, upgradeRoster, type ClassState } from './shared.ts'
 
 function normalize(state: ClassState): ClassState {
-  return upgradeRoster({ ...state, proximityEnabled: state.proximityEnabled ?? false })
+  return resetLegacyHistory(upgradeRoster({ ...state, proximityEnabled: state.proximityEnabled ?? false }))
 }
 export class StorageUnavailable extends Error {}
 type Change = (state: ClassState) => ClassState
@@ -37,7 +37,7 @@ async function sqlite() {
     const read = () => {
       const raw: ClassState = JSON.parse((db.prepare('SELECT value FROM class_state WHERE id = 1').get() as { value: string }).value)
       const state = normalize(raw)
-      if (!raw.desks.some(desk => desk.includes('Husna'))) {
+      if (!raw.desks.some(desk => desk.includes('Husna')) || (raw.historyResetVersion ?? 0) < 1) {
         db.prepare('UPDATE class_state SET value = ? WHERE id = 1').run(JSON.stringify(state))
       }
       return state
@@ -59,7 +59,7 @@ export async function readState(): Promise<ClassState> {
   if (!remote()) return (await sqlite()).read()
   const result = await (await readyPostgres()).query('SELECT value FROM class_state WHERE id = 1')
   const raw: ClassState = JSON.parse(result.rows[0].value)
-  if (!raw.desks.some(desk => desk.includes('Husna'))) return changeState(state => state)
+  if (!raw.desks.some(desk => desk.includes('Husna')) || (raw.historyResetVersion ?? 0) < 1) return changeState(state => state)
   return normalize(raw)
 }
 export async function changeState(fn: Change): Promise<ClassState> {
