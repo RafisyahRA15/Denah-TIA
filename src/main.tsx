@@ -143,6 +143,20 @@ function Preview({ desks, mode, proximityEnabled, onClose }: { desks: string[][]
     <Room desks={sample}/>
   </dialog>
 }
+function AdminWelcome({ onContinue }: { onContinue: () => void }) {
+  return <main className="admin-welcome" lang="en">
+    <section className="welcome-panel">
+      <div className="welcome-icon"><Icon name="settings" size={26}/></div>
+      <p className="welcome-kicker">DENAH KELAS · 1 TIA</p>
+      <h1>Admin portal</h1>
+      <p>Continue to the classroom rolling settings.</p>
+      <div className="welcome-actions">
+        <button className="primary" onClick={onContinue}>Continue to settings <Icon name="arrow" size={18}/></button>
+        <a className="home-button" href="/">Back to classroom</a>
+      </div>
+    </section>
+  </main>
+}
 function App() {
   const path = window.location.pathname.replace(/\/$/, '') || '/'
   const [data,setData] = useState<Data | null>(null)
@@ -155,6 +169,7 @@ function App() {
   const loading = useRef(false)
   const [connected,setConnected] = useState(true)
   const [previewOpen,setPreviewOpen] = useState(false)
+  const [adminEntered,setAdminEntered] = useState(false)
   const oldPositions = useRef<Map<string, DOMRect> | null>(null)
   const currentData = useRef<Data | null>(null)
   const animationOrigin = useRef<'local' | 'remote'>('local')
@@ -253,6 +268,7 @@ function App() {
   const isAdmin = path === '/admin'
   const isHistory = path === '/riwayat'
   const snapshot = selected !== null ? data?.history[selected] : undefined
+  if (isAdmin && !adminEntered) return <AdminWelcome onContinue={() => setAdminEntered(true)}/>
   return <><Header path={path}/><main className="page">
     {!connected && data && <div className="storage-note" role="status"><Icon name="info" size={18}/> Koneksi terputus. Menunggu sinkronisasi ulang.</div>}
     {isAdmin ? <>
