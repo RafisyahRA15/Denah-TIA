@@ -250,7 +250,7 @@ function App() {
   }
   const next = data?.lastRoll ? nextMonth(data.lastRoll) : null
   const locked = !!(data?.limitEnabled && next && data.today < next)
-  const isAdmin = path === '/admin/settings'
+  const isAdmin = path === '/admin' || path === '/admin/settings'
   const isHistory = path === '/riwayat'
   const snapshot = selected !== null ? data?.history[selected] : undefined
   return <><Header path={path}/><main className="page">
