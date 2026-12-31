@@ -1,9 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { makeDesks, nextMonth, type ClassState, type Mode } from '../shared.ts'
+import { classRequest } from './api.ts'
 import './style.css'
 
-type Data = ClassState & { today: string }
+type Data = ClassState & { today: string; localOnly?: boolean }
 type IconName = 'grid' | 'history' | 'calendar' | 'shuffle' | 'users' | 'clock' | 'check' | 'arrow' | 'layers' | 'info' | 'settings' | 'monitor'
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -163,7 +164,7 @@ function App() {
   }, [data])
   async function load() {
     try {
-      const r = await fetch('/api/state')
+      const r = await classRequest('/api/state')
       if (!r.ok) throw new Error()
       const d: Data = await r.json()
       setData(d); setMode(d.mode); setLimit(d.limitEnabled); setProximity(d.proximityEnabled ?? false); setError('')
@@ -174,7 +175,7 @@ function App() {
     setBusy(true); setError(''); setNotice('')
     try {
       const positions = seatPositions(document.body)
-      const r = await fetch('/api/roll', { method: 'POST' })
+      const r = await classRequest('/api/roll', { method: 'POST' })
       const d = await r.json()
       if (!r.ok) { if (d.desks) setData(d); throw new Error(d.error || 'Rolling gagal.') }
       oldPositions.current = positions
@@ -187,7 +188,7 @@ function App() {
   async function saveSettings() {
     setBusy(true); setError(''); setNotice('')
     try {
-      const r = await fetch('/api/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, limitEnabled: limit, proximityEnabled: proximity }) })
+      const r = await classRequest('/api/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, limitEnabled: limit, proximityEnabled: proximity }) })
       const d = await r.json()
       if (!r.ok) throw new Error(d.error || 'Pengaturan gagal disimpan.')
       setData(d); setNotice('Pengaturan berhasil disimpan.')
@@ -200,6 +201,7 @@ function App() {
   const isHistory = path === '/riwayat'
   const snapshot = selected !== null ? data?.history[selected] : undefined
   return <><Header path={path}/><main className="page">
+    {data?.localOnly && <div className="storage-note" role="status"><Icon name="info" size={18}/> Mode perangkat ini. Data tersimpan di browser ini saja sampai database bersama dikonfigurasi.</div>}
     {isAdmin ? <>
       <div className="page-title"><div><div className="eyebrow">PENGATURAN KELAS</div><h1>Admin rolling</h1><p>Atur aturan pengacakan untuk seluruh kelas.</p></div></div>
       {data && <section className="settings-card"><h2>Aturan rolling</h2><p>Mode yang dipilih berlaku pada rolling berikutnya.</p>

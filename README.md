@@ -42,3 +42,11 @@ npm run build
 ~~~
 
 Pengujian mencakup perpindahan meja, kelengkapan nama, aturan pasangan, serta tanggal akhir bulan.
+
+## Deploy ke Vercel
+
+Impor repositori ke Vercel dengan preset Vite. Konfigurasi build dan rute tersedia di `vercel.json`. API berada di `api/[...path].ts`.
+
+Untuk data rolling dan pengaturan yang sama bagi seluruh kelas, sediakan database PostgreSQL dan tambahkan `DATABASE_URL` pada Environment Variables proyek Vercel. Gunakan URL koneksi PostgreSQL dari penyedia database, lalu lakukan redeploy. Tabel dibuat otomatis saat API pertama kali digunakan.
+
+Tanpa `DATABASE_URL`, situs tetap dapat digunakan dengan penyimpanan browser. Data, pengaturan, dan batas bulanan pada mode ini berlaku per browser dan tidak tersinkron antarperangkat. Situs menampilkan pemberitahuan ketika mode ini aktif. Data browser tidak otomatis dipindahkan ke PostgreSQL.
