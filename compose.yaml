@@ -1,0 +1,9 @@
+services:
+  denah:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - denah-data:/app/data
+volumes:
+  denah-data:

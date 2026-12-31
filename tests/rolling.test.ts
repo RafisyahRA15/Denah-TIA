@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { boys, girls, initialDesks, makeDesks, nearbyDesks, nextMonth } from '../shared.ts'
+
+test('tanggal bulanan mengikuti akhir bulan', () => {
+  assert.equal(nextMonth('2026-01-04'), '2026-02-04')
+  assert.equal(nextMonth('2026-01-31'), '2026-02-28')
+  assert.equal(nextMonth('2028-01-31'), '2028-02-29')
+  assert.equal(nextMonth('2026-12-04'), '2027-01-04')
+})
+for (const mode of ['campur','pisah'] as const) {
+  test(`jarak meja ${mode}`, () => {
+    let previous = initialDesks
+    for (let round=0;round<100;round++) {
+      const desks = makeDesks(mode, previous, true)
+      assert.ok(nearbyDesks(desks))
+      assert.notEqual(desks.findIndex(d => d.includes('Balqis')), desks.findIndex(d => d.includes('Azka')))
+      assert.deepEqual(desks.flat().sort(), [...boys,...girls].sort())
+      for (let i=0;i<desks.length;i++) for (const name of desks[i]) assert.ok(!previous[i].includes(name))
+      previous = desks
+    }
+  })
+  test(`rolling ${mode} memindahkan semua siswa`, () => {
+    let previous = initialDesks
+    for (let round=0;round<30;round++) {
+      const desks = makeDesks(mode, previous)
+      assert.equal(desks.length, 12)
+      assert.deepEqual([...desks.flat()].sort(), [...boys,...girls].sort())
+      for (let i=0;i<desks.length;i++) {
+        for (const name of desks[i]) assert.ok(!previous[i].includes(name))
+        if (desks[i].length === 2) {
+          const same = boys.includes(desks[i][0]) === boys.includes(desks[i][1])
+          assert.equal(same, mode === 'pisah')
+        }
+      }
+      previous = desks
+    }
+  })
+}
