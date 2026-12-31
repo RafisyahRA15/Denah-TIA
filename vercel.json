@@ -3,7 +3,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/admin-welcome.html" },
     { "source": "/admin/settings", "destination": "/index.html" },
     { "source": "/riwayat", "destination": "/index.html" }
   ]
