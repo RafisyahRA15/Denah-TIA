@@ -4,7 +4,7 @@ import { makeDesks, nextMonth, type ClassState, type Mode } from '../shared.ts'
 import { classRequest } from './api.ts'
 import './style.css'
 
-type Data = ClassState & { today: string; localOnly?: boolean }
+type Data = ClassState & { today: string }
 type IconName = 'grid' | 'history' | 'calendar' | 'shuffle' | 'users' | 'clock' | 'check' | 'arrow' | 'layers' | 'info' | 'settings' | 'monitor'
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -148,9 +148,10 @@ function App() {
   const [busy,setBusy] = useState(false)
   const [notice,setNotice] = useState('')
   const [selected,setSelected] = useState<number | null>(null)
-  const [mode,setMode] = useState<Mode>('campur')
-  const [limit,setLimit] = useState(true)
-  const [proximity,setProximity] = useState(false)
+  const mutation = useRef(false)
+  const generation = useRef(0)
+  const loading = useRef(false)
+  const [connected,setConnected] = useState(true)
   const [previewOpen,setPreviewOpen] = useState(false)
   const oldPositions = useRef<Map<string, DOMRect> | null>(null)
   useLayoutEffect(() => {
@@ -158,21 +159,56 @@ function App() {
     const positions = oldPositions.current
     oldPositions.current = null
     void animateSeats(positions).finally(() => {
-      setBusy(false)
+      endMutation()
       setNotice('Susunan baru berhasil disimpan.')
     })
   }, [data])
   async function load() {
+    if (mutation.current || loading.current) return
+    loading.current = true
+    const requestGeneration = generation.current
     try {
       const r = await classRequest('/api/state')
-      if (!r.ok) throw new Error()
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}))
+        throw new Error(body.error || 'Data kelas belum dapat dimuat.')
+      }
       const d: Data = await r.json()
-      setData(d); setMode(d.mode); setLimit(d.limitEnabled); setProximity(d.proximityEnabled ?? false); setError('')
-    } catch { setError('Data kelas belum dapat dimuat. Silakan muat ulang.') }
+      if (mutation.current || requestGeneration !== generation.current) return
+      setData(previous => JSON.stringify(previous) === JSON.stringify(d) ? previous : d)
+      setConnected(true)
+      setError('')
+    } catch (e) {
+      if (mutation.current || requestGeneration !== generation.current) return
+      setConnected(false)
+      setError(e instanceof Error ? e.message : 'Data kelas belum dapat dimuat.')
+    } finally { loading.current = false }
   }
-  useEffect(() => { void load() }, [])
-  async function roll() {
+  useEffect(() => {
+    void load()
+    const timer = window.setInterval(() => { if (!document.hidden) void load() }, 2000)
+    const refresh = () => { if (!document.hidden) void load() }
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+  function beginMutation() {
+    mutation.current = true
+    generation.current++
     setBusy(true); setError(''); setNotice('')
+  }
+  function endMutation() {
+    mutation.current = false
+    generation.current++
+    setBusy(false)
+  }
+  async function roll() {
+    if (mutation.current) return
+    beginMutation()
     try {
       const positions = seatPositions(document.body)
       const r = await classRequest('/api/roll', { method: 'POST' })
@@ -182,18 +218,19 @@ function App() {
       setData(d)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Rolling gagal. Coba lagi.')
-      setBusy(false)
+      endMutation()
     }
   }
-  async function saveSettings() {
-    setBusy(true); setError(''); setNotice('')
+  async function saveSettings(patch: Partial<Pick<ClassState, 'mode' | 'limitEnabled' | 'proximityEnabled'>>) {
+    if (mutation.current) return
+    beginMutation()
     try {
-      const r = await classRequest('/api/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, limitEnabled: limit, proximityEnabled: proximity }) })
+      const r = await classRequest('/api/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) })
       const d = await r.json()
       if (!r.ok) throw new Error(d.error || 'Pengaturan gagal disimpan.')
       setData(d); setNotice('Pengaturan berhasil disimpan.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Pengaturan gagal disimpan.') }
-    finally { setBusy(false) }
+    finally { endMutation() }
   }
   const next = data?.lastRoll ? nextMonth(data.lastRoll) : null
   const locked = !!(data?.limitEnabled && next && data.today < next)
@@ -201,19 +238,19 @@ function App() {
   const isHistory = path === '/riwayat'
   const snapshot = selected !== null ? data?.history[selected] : undefined
   return <><Header path={path}/><main className="page">
-    {data?.localOnly && <div className="storage-note" role="status"><Icon name="info" size={18}/> Mode perangkat ini. Data tersimpan di browser ini saja sampai database bersama dikonfigurasi.</div>}
+    {!connected && data && <div className="storage-note" role="status"><Icon name="info" size={18}/> Koneksi terputus. Menunggu sinkronisasi ulang.</div>}
     {isAdmin ? <>
       <div className="page-title"><div><div className="eyebrow">PENGATURAN KELAS</div><h1>Admin rolling</h1><p>Atur aturan pengacakan untuk seluruh kelas.</p></div>
         <a className="home-button" href="/"><Icon name="grid" size={18}/> Menuju web utama</a>
       </div>
-      {data && <section className="settings-card"><h2>Aturan rolling</h2><p>Mode yang dipilih berlaku pada rolling berikutnya.</p>
-        <fieldset><legend>Mode pasangan</legend>
-          <label className="option"><input type="radio" name="mode" checked={mode === 'campur'} onChange={() => setMode('campur')}/><span><b>Campur</b><small>Memasangkan siswa dan siswi sebanyak mungkin.</small></span></label>
-          <label className="option"><input type="radio" name="mode" checked={mode === 'pisah'} onChange={() => setMode('pisah')}/><span><b>Pisah</b><small>Memasangkan siswa dengan siswa dan siswi dengan siswi.</small></span></label>
+      {data && <section className="settings-card"><h2>Aturan rolling</h2><p>Perubahan tersimpan otomatis dan berlaku untuk seluruh perangkat.</p>
+        <fieldset disabled={busy || !connected}><legend>Mode pasangan</legend>
+          <label className="option"><input type="radio" name="mode" checked={data.mode === 'campur'} onChange={() => void saveSettings({ mode: 'campur' })}/><span><b>Campur</b><small>Memasangkan siswa dan siswi sebanyak mungkin.</small></span></label>
+          <label className="option"><input type="radio" name="mode" checked={data.mode === 'pisah'} onChange={() => void saveSettings({ mode: 'pisah' })}/><span><b>Pisah</b><small>Memasangkan siswa dengan siswa dan siswi dengan siswi.</small></span></label>
         </fieldset>
-        <label className="option"><input type="checkbox" checked={limit} onChange={e => setLimit(e.target.checked)}/><span><b>Batas satu bulan</b><small>Izinkan rolling setelah tanggal yang sama pada bulan berikutnya.</small></span></label>
-        <label className="option coded-option"><input type="checkbox" checked={proximity} onChange={e => setProximity(e.target.checked)}/><span><code>0xB7_A4</code><small>{proximity ? '1' : '0'}</small></span></label>
-        <button className="primary" disabled={busy} onClick={saveSettings}><Icon name="check"/> Simpan pengaturan</button>
+        <label className="option"><input type="checkbox" disabled={busy || !connected} checked={data.limitEnabled} onChange={e => void saveSettings({ limitEnabled: e.target.checked })}/><span><b>Batas satu bulan</b><small>Izinkan rolling setelah tanggal yang sama pada bulan berikutnya.</small></span></label>
+        <label className="option coded-option"><input type="checkbox" disabled={busy || !connected} checked={data.proximityEnabled} onChange={e => void saveSettings({ proximityEnabled: e.target.checked })}/><span><code>0xB7_A4</code><small>{data.proximityEnabled ? '1' : '0'}</small></span></label>
+        <p className="sync-status" role="status">{busy ? 'Menyimpan…' : connected ? 'Sinkron otomatis aktif' : 'Menunggu koneksi'}</p>
       </section>}
     </> : isHistory ? <>
       <div className="page-title"><div><div className="eyebrow">KELAS 1 TIA</div><h1>Riwayat rolling</h1><p>Catatan susunan tempat duduk yang telah dibuat.</p></div></div>
@@ -230,7 +267,7 @@ function App() {
             <div className={'status '+(locked ? 'waiting' : '')}><span className="status-icon"><Icon name={locked ? 'clock' : 'check'} size={19}/></span><div><b>{locked ? 'Menunggu jadwal' : 'Siap rolling'}</b><small>{locked ? 'Tersedia '+formatDate(next) : 'Rolling dapat dilakukan sekarang'}</small></div></div>
             <div className="detail"><span><Icon name="calendar" size={17}/> Rolling terakhir</span><b>{formatDate(data.lastRoll)}</b></div>
             <div className="detail"><span><Icon name="clock" size={17}/> Batas waktu</span><b>{data.limitEnabled ? '1 bulan' : 'Nonaktif'}</b></div>
-            <button className="primary" disabled={locked || busy} onClick={roll}><Icon name="shuffle" size={19}/>{busy ? 'Mengacak kursi…' : 'Rolling sekarang'}</button>
+            <button className="primary" disabled={locked || busy || !connected} onClick={roll}><Icon name="shuffle" size={19}/>{busy ? 'Mengacak kursi…' : 'Rolling sekarang'}</button>
             <p className="button-note">{locked ? 'Tombol aktif kembali pada tanggal yang dijadwalkan.' : 'Posisi setiap siswa akan berpindah meja.'}</p>
             <button className="preview-button" disabled={busy} onClick={() => setPreviewOpen(true)}><Icon name="monitor" size={17}/> Pratinjau animasi</button>
           </section>

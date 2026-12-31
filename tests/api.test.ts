@@ -21,6 +21,19 @@ test('API menyimpan rolling dan menolak rolling sebelum waktunya', async () => {
       body: JSON.stringify({ mode: 'pisah', limitEnabled: true, proximityEnabled: true })
     })
     assert.equal(settings.status, 200)
+    const partial = await fetch(base + '/api/settings', {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ proximityEnabled: false })
+    })
+    assert.equal(partial.status, 200)
+    assert.equal((await partial.json()).mode, 'pisah')
+    await fetch(base + '/api/settings', {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ proximityEnabled: true })
+    })
+    const otherDevice = await (await fetch(base + '/api/state')).json()
+    assert.equal(otherDevice.mode, 'pisah')
+    assert.equal(otherDevice.proximityEnabled, true)
     const roll = await fetch(base + '/api/roll', { method: 'POST' })
     assert.equal(roll.status, 200)
     const state = await roll.json()

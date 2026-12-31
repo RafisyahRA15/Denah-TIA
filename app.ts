@@ -23,12 +23,24 @@ app.post('/api/roll', async (_req,res) => {
   res.json({ ...state, today })
 })
 app.patch('/api/settings', async (req,res) => {
-  const { mode, limitEnabled, proximityEnabled } = req.body ?? {}
-  if ((mode !== 'campur' && mode !== 'pisah') || typeof limitEnabled !== 'boolean' || typeof proximityEnabled !== 'boolean') {
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
     res.status(400).json({ error: 'Pengaturan tidak valid.' })
     return
   }
-  const state = await changeState(state => ({ ...state, mode, limitEnabled, proximityEnabled }))
+  const { mode, limitEnabled, proximityEnabled } = req.body ?? {}
+  if ((!('mode' in (req.body ?? {})) && !('limitEnabled' in (req.body ?? {})) && !('proximityEnabled' in (req.body ?? {}))) ||
+    (mode !== undefined && mode !== 'campur' && mode !== 'pisah') ||
+    (limitEnabled !== undefined && typeof limitEnabled !== 'boolean') ||
+    (proximityEnabled !== undefined && typeof proximityEnabled !== 'boolean')) {
+    res.status(400).json({ error: 'Pengaturan tidak valid.' })
+    return
+  }
+  const state = await changeState(state => ({
+    ...state,
+    mode: mode ?? state.mode,
+    limitEnabled: limitEnabled ?? state.limitEnabled,
+    proximityEnabled: proximityEnabled ?? state.proximityEnabled
+  }))
   res.json({ ...state, today: jakartaToday() })
 })
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

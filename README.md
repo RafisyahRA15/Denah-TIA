@@ -49,4 +49,6 @@ Impor repositori ke Vercel dengan preset Vite. Konfigurasi build dan rute tersed
 
 Untuk data rolling dan pengaturan yang sama bagi seluruh kelas, sediakan database PostgreSQL dan tambahkan `DATABASE_URL` pada Environment Variables proyek Vercel. Gunakan URL koneksi PostgreSQL dari penyedia database, lalu lakukan redeploy. Tabel dibuat otomatis saat API pertama kali digunakan.
 
-Tanpa `DATABASE_URL`, situs tetap dapat digunakan dengan penyimpanan browser. Data, pengaturan, dan batas bulanan pada mode ini berlaku per browser dan tidak tersinkron antarperangkat. Situs menampilkan pemberitahuan ketika mode ini aktif. Data browser tidak otomatis dipindahkan ke PostgreSQL.
+Untuk Vercel, `DATABASE_URL` wajib diisi agar semua perangkat menggunakan data yang sama. Tanpa database bersama, API menampilkan pesan konfigurasi dan rolling tidak tersedia. Data lama di penyimpanan browser tidak otomatis dipindahkan ke PostgreSQL.
+
+Pengaturan admin tersimpan saat pilihan diubah. Halaman yang terbuka mengambil pembaruan otomatis setiap dua detik ketika tab aktif. Rolling menggunakan pengaturan terbaru di server saat permintaan diproses.

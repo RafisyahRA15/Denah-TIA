@@ -7,12 +7,22 @@ export class StorageUnavailable extends Error {}
 type Change = (state: ClassState) => ClassState
 let local: Promise<{ read: () => ClassState; change: (fn: Change) => ClassState }> | undefined
 let pool: import('pg').Pool | undefined
+let initialized: Promise<void> | undefined
 async function postgres() {
   if (!pool) {
     const { Pool } = await import('pg')
     pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 })
   }
   return pool
+}
+async function readyPostgres() {
+  const db = await postgres()
+  if (!initialized) initialized = (async () => {
+    await db.query('CREATE TABLE IF NOT EXISTS class_state (id INTEGER PRIMARY KEY, value TEXT NOT NULL)')
+    await db.query('INSERT INTO class_state (id, value) VALUES (1, $1) ON CONFLICT (id) DO NOTHING', [JSON.stringify(initialState())])
+  })().catch(error => { initialized = undefined; throw error })
+  await initialized
+  return db
 }
 async function sqlite() {
   if (!local) local = (async () => {
@@ -40,15 +50,14 @@ function remote() {
 }
 export async function readState(): Promise<ClassState> {
   if (!remote()) return (await sqlite()).read()
-  return changeState(state => state)
+  const result = await (await readyPostgres()).query('SELECT value FROM class_state WHERE id = 1')
+  return normalize(JSON.parse(result.rows[0].value))
 }
 export async function changeState(fn: Change): Promise<ClassState> {
   if (!remote()) return (await sqlite()).change(fn)
-  const client = await (await postgres()).connect()
+  const client = await (await readyPostgres()).connect()
   try {
     await client.query('BEGIN')
-    await client.query('CREATE TABLE IF NOT EXISTS class_state (id INTEGER PRIMARY KEY, value TEXT NOT NULL)')
-    await client.query('INSERT INTO class_state (id, value) VALUES (1, $1) ON CONFLICT (id) DO NOTHING', [JSON.stringify(initialState())])
     const result = await client.query('SELECT value FROM class_state WHERE id = 1 FOR UPDATE')
     const state = fn(normalize(JSON.parse(result.rows[0].value)))
     await client.query('UPDATE class_state SET value = $1 WHERE id = 1', [JSON.stringify(state)])
