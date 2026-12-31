@@ -2,7 +2,6 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { makeDesks, nextMonth, type ClassState, type Mode } from '../shared.ts'
 import { classRequest } from './api.ts'
-import { AdminWelcome } from './AdminWelcome.tsx'
 import './style.css'
 
 type Data = ClassState & { today: string }
@@ -156,7 +155,6 @@ function App() {
   const loading = useRef(false)
   const [connected,setConnected] = useState(true)
   const [previewOpen,setPreviewOpen] = useState(false)
-  const [adminEntered,setAdminEntered] = useState(false)
   const oldPositions = useRef<Map<string, DOMRect> | null>(null)
   const currentData = useRef<Data | null>(null)
   const animationOrigin = useRef<'local' | 'remote'>('local')
@@ -252,10 +250,9 @@ function App() {
   }
   const next = data?.lastRoll ? nextMonth(data.lastRoll) : null
   const locked = !!(data?.limitEnabled && next && data.today < next)
-  const isAdmin = path === '/admin'
+  const isAdmin = path === '/admin/settings'
   const isHistory = path === '/riwayat'
   const snapshot = selected !== null ? data?.history[selected] : undefined
-  if (isAdmin && !adminEntered) return <AdminWelcome onContinue={() => setAdminEntered(true)}/>
   return <><Header path={path}/><main className="page">
     {!connected && data && <div className="storage-note" role="status"><Icon name="info" size={18}/> Koneksi terputus. Menunggu sinkronisasi ulang.</div>}
     {isAdmin ? <>

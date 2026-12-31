@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin portal</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: #fafafa;
+      color: #171717;
+      font-family: "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px }
+    section { width: min(100%, 448px); padding-bottom: 28px }
+    h1 { margin: 0 0 10px; font-size: 30px; font-weight: 650; letter-spacing: -1.1px }
+    p { margin: 0; max-width: 360px; font-size: 18px; line-height: 1.55; color: #292929 }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 28px }
+    .continue { background: #171717; color: white; border-radius: 8px; padding: 10px 15px; font-size: 15px; font-weight: 600; text-decoration: none }
+    .continue:hover { background: #383838 }
+    .back { color: #525252; font-size: 14px; text-underline-offset: 3px }
+    a:focus-visible { outline: 3px solid #1766d5; outline-offset: 3px }
+    footer { margin-top: 26px; color: #666; font: 12px ui-monospace, Consolas, monospace; letter-spacing: .4px }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Admin portal</h1>
+      <p>Continue to the classroom rolling settings.</p>
+      <nav aria-label="Portal navigation">
+        <a class="continue" href="/admin/settings">Continue to settings</a>
+        <a class="back" href="/">Go back</a>
+      </nav>
+      <footer>DENAH KELAS · 1 TIA</footer>
+    </section>
+  </main>
+</body>
+</html>

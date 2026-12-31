@@ -1,9 +1,0 @@
-.admin-welcome { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #fafafa; color: #171717 }
-.welcome-panel { width: min(100%, 448px); padding: 0 0 28px }
-.welcome-panel h1 { font-size: 30px; letter-spacing: -1.1px; font-weight: 650; color: #171717; margin: 0 0 10px }
-.welcome-panel > p:not(.welcome-caption) { color: #292929; font-size: 18px; line-height: 1.55; max-width: 360px }
-.welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 28px }
-.welcome-continue { background: #171717; color: white; border: 1px solid #171717; border-radius: 8px; padding: 10px 15px; font-size: 15px; font-weight: 600 }
-.welcome-continue:hover { background: #383838 }
-.welcome-back { color: #525252; font-size: 14px; text-decoration: underline; text-underline-offset: 3px }
-.welcome-caption { color: #666; font: 12px ui-monospace, Consolas, monospace; letter-spacing: .4px; margin-top: 26px }
