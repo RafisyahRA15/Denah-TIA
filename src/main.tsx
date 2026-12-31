@@ -203,7 +203,9 @@ function App() {
   return <><Header path={path}/><main className="page">
     {data?.localOnly && <div className="storage-note" role="status"><Icon name="info" size={18}/> Mode perangkat ini. Data tersimpan di browser ini saja sampai database bersama dikonfigurasi.</div>}
     {isAdmin ? <>
-      <div className="page-title"><div><div className="eyebrow">PENGATURAN KELAS</div><h1>Admin rolling</h1><p>Atur aturan pengacakan untuk seluruh kelas.</p></div></div>
+      <div className="page-title"><div><div className="eyebrow">PENGATURAN KELAS</div><h1>Admin rolling</h1><p>Atur aturan pengacakan untuk seluruh kelas.</p></div>
+        <a className="home-button" href="/"><Icon name="grid" size={18}/> Menuju web utama</a>
+      </div>
       {data && <section className="settings-card"><h2>Aturan rolling</h2><p>Mode yang dipilih berlaku pada rolling berikutnya.</p>
         <fieldset><legend>Mode pasangan</legend>
           <label className="option"><input type="radio" name="mode" checked={mode === 'campur'} onChange={() => setMode('campur')}/><span><b>Campur</b><small>Memasangkan siswa dan siswi sebanyak mungkin.</small></span></label>

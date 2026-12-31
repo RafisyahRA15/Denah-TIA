@@ -109,6 +109,8 @@ h2 { font-size: 21px; letter-spacing: -.7px; font-weight: 720; line-height: 1.25
 .button-note { color: var(--muted); font-size: 12px; line-height: 1.5; text-align: center; margin-top: 11px }
 .preview-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 15px; padding: 10px; border: 1px solid #c8d9ed; border-radius: 10px; background: #f5f9ff; color: #215d9f; font-size: 13px; font-weight: 650 }
 .preview-button:hover { background: #e7f1ff }
+.home-button { display: inline-flex; align-items: center; gap: 8px; padding: 11px 15px; border: 1px solid #c8d9ed; border-radius: 10px; background: #fff; color: #215d9f; font-weight: 650; font-size: 14px; white-space: nowrap }
+.home-button:hover { background: #e7f1ff }
 .preview-dialog { width: min(850px, calc(100% - 24px)); max-height: 92dvh; padding: 22px; border: 1px solid #bed2e8; border-radius: 20px; color: var(--ink); background: #f5f9fe; box-shadow: 0 20px 65px #122d4a45; overflow: auto }
 .preview-dialog::backdrop { background: #152c4b80 }
 .preview-header { display: flex; justify-content: space-between; align-items: start; gap: 12px }
