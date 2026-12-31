@@ -287,7 +287,6 @@ function App() {
             <p className="button-note">{locked ? 'Tombol aktif kembali pada tanggal yang dijadwalkan.' : 'Posisi setiap siswa akan berpindah meja.'}</p>
             <button className="preview-button" disabled={busy} onClick={() => setPreviewOpen(true)}><Icon name="monitor" size={17}/> Pratinjau animasi</button>
           </section>
-          <section className="guide-card"><div className="guide-title"><Icon name="info" size={19}/><h3>Aturan rolling</h3></div><p>Susunan diacak sesuai mode kelas yang ditetapkan admin.</p><div className="guide-stats"><span><Icon name="users" size={17}/> {data.desks.flat().length} siswa</span><span><Icon name="layers" size={17}/> {data.desks.length} meja</span></div></section>
         </aside>
       </div>}
       {previewOpen && data && <Preview desks={data.desks} mode={data.mode} proximityEnabled={data.proximityEnabled} onClose={() => setPreviewOpen(false)}/>}
