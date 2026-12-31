@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin portal</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #fafafa;
+      --foreground: #171717;
+      --secondary: #4d4d4d;
+      --button: #171717;
+      --button-text: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0a0a0a;
+        --foreground: #ededed;
+        --secondary: #a0a0a0;
+        --button: #ededed;
+        --button-text: #171717;
+      }
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 24px }
+    section { width: min(100%, 360px) }
+    h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.96px; line-height: 32px }
+    p { margin: 8px 0 0; font-size: 16px; line-height: 24px }
+    nav { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 24px }
+    .continue {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: var(--button);
+      color: var(--button-text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .back { color: var(--secondary); font-size: 14px; text-underline-offset: 3px }
+    a:focus-visible { outline: 2px solid #0070f3; outline-offset: 3px }
+    footer { margin-top: 23px; color: var(--secondary); font: 12px ui-monospace, Consolas, monospace }
+  </style>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="portal-title">
+      <h1 id="portal-title">Admin portal</h1>
+      <p>Continue to the classroom rolling settings.</p>
+      <nav aria-label="Portal navigation">
+        <a class="continue" href="/admin/settings">Continue to settings</a>
+        <a class="back" href="/">Go back</a>
+      </nav>
+      <footer>DENAH KELAS · 1 TIA</footer>
+    </section>
+  </main>
+</body>
+</html>
