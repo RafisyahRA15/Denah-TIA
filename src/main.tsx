@@ -76,7 +76,9 @@ function seatPositions(root: ParentNode) {
 }
 async function animateSeats(positions: Map<string, DOMRect>, container: HTMLElement = document.body) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const targets = [...container.querySelectorAll<HTMLElement>('[data-student]')]
+  const room = container === document.body ? document.querySelector<HTMLElement>('.dashboard .room-card') : container
+  if (!room) return
+  const targets = [...room.querySelectorAll<HTMLElement>('[data-student]')]
   const layer = document.createElement('div')
   layer.className = 'flight-layer'
   layer.setAttribute('aria-hidden', 'true')
@@ -105,10 +107,10 @@ async function animateSeats(positions: Map<string, DOMRect>, container: HTMLElem
         { transform: `translate(${dx}px, ${dy}px) scale(1)`, offset: 1, boxShadow: '0 2px 3px #183f7020' }
       ], { duration: 1500, delay: (i % 6) * 45, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }))
     }
-    container.classList.add('seats-in-flight')
+    room.classList.add('seats-in-flight')
     await Promise.all(animations.map(a => a.finished.catch(() => undefined)))
   } finally {
-    container.classList.remove('seats-in-flight')
+    room.classList.remove('seats-in-flight')
     layer.remove()
   }
 }
@@ -154,13 +156,17 @@ function App() {
   const [connected,setConnected] = useState(true)
   const [previewOpen,setPreviewOpen] = useState(false)
   const oldPositions = useRef<Map<string, DOMRect> | null>(null)
+  const currentData = useRef<Data | null>(null)
+  const animationOrigin = useRef<'local' | 'remote'>('local')
+  useLayoutEffect(() => { currentData.current = data }, [data])
   useLayoutEffect(() => {
     if (!oldPositions.current || !data) return
     const positions = oldPositions.current
+    const origin = animationOrigin.current
     oldPositions.current = null
-    void animateSeats(positions).finally(() => {
+    void animateSeats(positions).catch(() => undefined).finally(() => {
       endMutation()
-      setNotice('Susunan baru berhasil disimpan.')
+      if (origin === 'local') setNotice('Susunan baru berhasil disimpan.')
     })
   }, [data])
   async function load() {
@@ -175,6 +181,14 @@ function App() {
       }
       const d: Data = await r.json()
       if (mutation.current || requestGeneration !== generation.current) return
+      const room = document.querySelector<HTMLElement>('.dashboard .room-card')
+      if (room && currentData.current &&
+        JSON.stringify(currentData.current.desks) !== JSON.stringify(d.desks) &&
+        !document.querySelector('dialog[open]')) {
+        oldPositions.current = seatPositions(room)
+        animationOrigin.current = 'remote'
+        beginMutation()
+      }
       setData(previous => JSON.stringify(previous) === JSON.stringify(d) ? previous : d)
       setConnected(true)
       setError('')
@@ -210,11 +224,13 @@ function App() {
     if (mutation.current) return
     beginMutation()
     try {
-      const positions = seatPositions(document.body)
+      const room = document.querySelector<HTMLElement>('.dashboard .room-card')
+      const positions = seatPositions(room ?? document.body)
       const r = await classRequest('/api/roll', { method: 'POST' })
       const d = await r.json()
       if (!r.ok) { if (d.desks) setData(d); throw new Error(d.error || 'Rolling gagal.') }
       oldPositions.current = positions
+      animationOrigin.current = 'local'
       setData(d)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Rolling gagal. Coba lagi.')
