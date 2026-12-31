@@ -146,14 +146,13 @@ function Preview({ desks, mode, proximityEnabled, onClose }: { desks: string[][]
 function AdminWelcome({ onContinue }: { onContinue: () => void }) {
   return <main className="admin-welcome" lang="en">
     <section className="welcome-panel">
-      <div className="welcome-icon"><Icon name="settings" size={26}/></div>
-      <p className="welcome-kicker">DENAH KELAS · 1 TIA</p>
       <h1>Admin portal</h1>
       <p>Continue to the classroom rolling settings.</p>
       <div className="welcome-actions">
-        <button className="primary" onClick={onContinue}>Continue to settings <Icon name="arrow" size={18}/></button>
-        <a className="home-button" href="/">Back to classroom</a>
+        <button className="welcome-continue" onClick={onContinue}>Continue to settings</button>
+        <a className="welcome-back" href="/">Back to classroom</a>
       </div>
+      <p className="welcome-caption">DENAH KELAS · 1 TIA</p>
     </section>
   </main>
 }

@@ -111,14 +111,15 @@ h2 { font-size: 21px; letter-spacing: -.7px; font-weight: 720; line-height: 1.25
 .preview-button:hover { background: #e7f1ff }
 .home-button { display: inline-flex; align-items: center; gap: 8px; padding: 11px 15px; border: 1px solid #c8d9ed; border-radius: 10px; background: #fff; color: #215d9f; font-weight: 650; font-size: 14px; white-space: nowrap }
 .home-button:hover { background: #e7f1ff }
-.admin-welcome { min-height: 100dvh; display: grid; place-items: center; padding: 24px }
-.welcome-panel { width: min(100%, 480px); background: white; border: 1px solid var(--line); border-radius: 22px; padding: clamp(24px, 5vw, 40px); box-shadow: 0 12px 36px #233f6014 }
-.welcome-icon { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 15px; background: #e8f2ff; color: var(--blue); margin-bottom: 22px }
-.welcome-kicker { color: #2369bb; font-size: 11px; font-weight: 750; letter-spacing: 1.5px }
-.welcome-panel h1 { font-size: 38px; letter-spacing: -1.7px }
-.welcome-panel > p:not(.welcome-kicker) { color: var(--muted); line-height: 1.55 }
-.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px }
-.welcome-actions .primary { width: auto; margin: 0; padding: 11px 15px; font-size: 14px }
+.admin-welcome { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #fafafa; color: #171717 }
+.welcome-panel { width: min(100%, 448px); padding: 0 0 28px }
+.welcome-panel h1 { font-size: 30px; letter-spacing: -1.1px; font-weight: 650; color: #171717; margin: 0 0 10px }
+.welcome-panel > p:not(.welcome-caption) { color: #292929; font-size: 18px; line-height: 1.55; max-width: 360px }
+.welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 28px }
+.welcome-continue { background: #171717; color: white; border: 1px solid #171717; border-radius: 8px; padding: 10px 15px; font-size: 15px; font-weight: 600 }
+.welcome-continue:hover { background: #383838 }
+.welcome-back { color: #525252; font-size: 14px; text-decoration: underline; text-underline-offset: 3px }
+.welcome-caption { color: #666; font: 12px ui-monospace, Consolas, monospace; letter-spacing: .4px; margin-top: 26px }
 .preview-dialog { width: min(850px, calc(100% - 24px)); max-height: 92dvh; padding: 22px; border: 1px solid #bed2e8; border-radius: 20px; color: var(--ink); background: #f5f9fe; box-shadow: 0 20px 65px #122d4a45; overflow: auto }
 .preview-dialog::backdrop { background: #152c4b80 }
 .preview-header { display: flex; justify-content: space-between; align-items: start; gap: 12px }
