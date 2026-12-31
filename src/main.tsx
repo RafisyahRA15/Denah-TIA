@@ -150,7 +150,7 @@ function AdminWelcome({ onContinue }: { onContinue: () => void }) {
       <p>Continue to the classroom rolling settings.</p>
       <div className="welcome-actions">
         <button className="welcome-continue" onClick={onContinue}>Continue to settings</button>
-        <a className="welcome-back" href="/">Back to classroom</a>
+        <a className="welcome-back" href="/">Go back</a>
       </div>
       <p className="welcome-caption">DENAH KELAS · 1 TIA</p>
     </section>
