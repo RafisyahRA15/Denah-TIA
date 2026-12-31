@@ -1,7 +1,7 @@
-import { initialState, type ClassState } from './shared.ts'
+import { initialState, upgradeRoster, type ClassState } from './shared.ts'
 
 function normalize(state: ClassState): ClassState {
-  return { ...state, proximityEnabled: state.proximityEnabled ?? false }
+  return upgradeRoster({ ...state, proximityEnabled: state.proximityEnabled ?? false })
 }
 export class StorageUnavailable extends Error {}
 type Change = (state: ClassState) => ClassState
@@ -34,7 +34,14 @@ async function sqlite() {
     const db = new DatabaseSync(resolve(dir, 'class.sqlite'))
     db.exec('CREATE TABLE IF NOT EXISTS class_state (id INTEGER PRIMARY KEY, value TEXT NOT NULL)')
     db.prepare('INSERT OR IGNORE INTO class_state (id, value) VALUES (1, ?)').run(JSON.stringify(initialState()))
-    const read = () => normalize(JSON.parse((db.prepare('SELECT value FROM class_state WHERE id = 1').get() as { value: string }).value))
+    const read = () => {
+      const raw: ClassState = JSON.parse((db.prepare('SELECT value FROM class_state WHERE id = 1').get() as { value: string }).value)
+      const state = normalize(raw)
+      if (!raw.desks.some(desk => desk.includes('Husna'))) {
+        db.prepare('UPDATE class_state SET value = ? WHERE id = 1').run(JSON.stringify(state))
+      }
+      return state
+    }
     return { read, change: (fn: Change) => {
       const state = fn(read())
       db.prepare('UPDATE class_state SET value = ? WHERE id = 1').run(JSON.stringify(state))
@@ -51,7 +58,9 @@ function remote() {
 export async function readState(): Promise<ClassState> {
   if (!remote()) return (await sqlite()).read()
   const result = await (await readyPostgres()).query('SELECT value FROM class_state WHERE id = 1')
-  return normalize(JSON.parse(result.rows[0].value))
+  const raw: ClassState = JSON.parse(result.rows[0].value)
+  if (!raw.desks.some(desk => desk.includes('Husna'))) return changeState(state => state)
+  return normalize(raw)
 }
 export async function changeState(fn: Change): Promise<ClassState> {
   if (!remote()) return (await sqlite()).change(fn)

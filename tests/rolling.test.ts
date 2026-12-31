@@ -1,6 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { boys, girls, initialDesks, makeDesks, nearbyDesks, nextMonth, validPairing } from '../shared.ts'
+import { boys, girls, initialDesks, initialState, makeDesks, nearbyDesks, nextMonth, upgradeRoster, validPairing } from '../shared.ts'
+
+test('Husna melengkapi kursi kosong tanpa mengubah riwayat atau tanggal', () => {
+  const state = initialState()
+  const index = state.desks.findIndex(d => d.includes('Husna'))
+  state.desks[index] = state.desks[index].filter(n => n !== 'Husna')
+  state.lastRoll = '2026-01-04'
+  const upgraded = upgradeRoster(state)
+  assert.deepEqual(upgraded.desks[index], ['Juni', 'Husna'])
+  assert.equal(upgraded.lastRoll, state.lastRoll)
+  assert.deepEqual(upgraded.history, state.history)
+  assert.deepEqual(upgradeRoster(upgraded), upgraded)
+})
 
 test('tanggal bulanan mengikuti akhir bulan', () => {
   assert.equal(nextMonth('2026-01-04'), '2026-02-04')
@@ -36,6 +48,7 @@ for (const mode of ['campur','pisah'] as const) {
     for (let round=0;round<30;round++) {
       const desks = makeDesks(mode, previous)
       assert.equal(desks.length, 12)
+      assert.ok(desks.every(desk => desk.length === 2))
       assert.deepEqual([...desks.flat()].sort(), [...boys,...girls].sort())
       for (let i=0;i<desks.length;i++) {
         for (const name of desks[i]) assert.ok(!previous[i].includes(name))
