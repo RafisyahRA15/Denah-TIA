@@ -4,7 +4,6 @@ import { createServer } from 'node:http'
 import { app } from './app.ts'
 
 const production = process.argv.includes('--production') || process.env.NODE_ENV === 'production'
-app.get('/admin', (_req,res) => res.sendFile(resolve(production ? 'dist/admin-welcome.html' : 'public/admin-welcome.html')))
 if (production) {
   app.use(express.static(resolve('dist')))
   app.use((_req,res) => res.sendFile(resolve('dist/index.html')))
