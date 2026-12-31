@@ -37,6 +37,9 @@ export function nearbyDesks(desks: string[][]): boolean {
   return Math.abs(Math.floor(a / 4) - Math.floor(b / 4)) <= 1 &&
     Math.abs(a % 4 - b % 4) <= 1
 }
+export function validPairing(desks: string[][]): boolean {
+  return !desks.some(desk => desk.includes('Azka') && desk.includes('Hidayat'))
+}
 export function makeDesks(mode: Mode, previous: string[][], proximityEnabled = false): string[][] {
   const old = new Map(previous.flatMap((desk,i) => desk.map(name => [name,i] as const)))
   for (let attempt=0;attempt<10000;attempt++) {
@@ -51,6 +54,7 @@ export function makeDesks(mode: Mode, previous: string[][], proximityEnabled = f
       for (let i=0;i<g.length;i+=2) pairs.push(g.slice(i,i+2))
     }
     const desks = shuffle(pairs).map(pair => shuffle(pair))
+    if (!validPairing(desks)) continue
     if (proximityEnabled && !nearbyDesks(desks)) continue
     if (desks.every((desk,i) => desk.every(name => old.get(name) !== i))) return desks
   }

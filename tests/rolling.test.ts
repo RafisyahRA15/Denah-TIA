@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { boys, girls, initialDesks, makeDesks, nearbyDesks, nextMonth } from '../shared.ts'
+import { boys, girls, initialDesks, makeDesks, nearbyDesks, nextMonth, validPairing } from '../shared.ts'
 
 test('tanggal bulanan mengikuti akhir bulan', () => {
   assert.equal(nextMonth('2026-01-04'), '2026-02-04')
@@ -9,6 +9,17 @@ test('tanggal bulanan mengikuti akhir bulan', () => {
   assert.equal(nextMonth('2026-12-04'), '2027-01-04')
 })
 for (const mode of ['campur','pisah'] as const) {
+  test(`Azka dan Hidayat selalu berbeda meja: ${mode}`, () => {
+    for (const proximity of [false, true]) {
+      let previous = initialDesks
+      for (let round = 0; round < 200; round++) {
+        const desks = makeDesks(mode, previous, proximity)
+        assert.ok(validPairing(desks))
+        assert.deepEqual(desks.flat().sort(), [...boys,...girls].sort())
+        previous = desks
+      }
+    }
+  })
   test(`jarak meja ${mode}`, () => {
     let previous = initialDesks
     for (let round=0;round<100;round++) {
